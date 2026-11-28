@@ -61,12 +61,12 @@ These are the invariants a change should not break. Each is argued in the design
 
 ```bash
 uv sync                          # cim-graph and cim-profiles resolve to ../CIM-Graph and ../CIM-Profiles
-uv run pytest                    # the suite; tests target the cim18v17 profile
+uv run pytest                    # the suite: cim18v17, plus CGMES 2.4 / 3.0 stubs in test_cgmes.py
 uv run pytest tests/test_binder.py::test_name -q
 ```
 
 `pyproject.toml` points `cim-graph` and `cim-profiles` at sibling checkouts, so changes there take effect
-immediately. CI installs them from PyPI instead (`--no-sources`).
+immediately. CI installs them from PyPI instead (`--no-sources`) and runs the suite on Python 3.10 to 3.14.
 
 Downstream projects rely on some behaviours staying put: generated names (`<mRID>_T<n>`, `<mRID>_<phase>`), error
 formats, `load_model`'s model choice, the unit and base rules and `document.py`'s byte-exact layout among them. The

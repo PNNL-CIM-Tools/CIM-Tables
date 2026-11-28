@@ -1,5 +1,6 @@
 """graph_write.get_qty, the read-side mirror of set_attr (CIMHub R7), and
-PerCent attributes holding the percent number (CIMHub R14)."""
+PerCent attributes holding the percent number (CIMHub R14, pu U19), and the
+impedance base's checks (U20, U21)."""
 
 import os
 import re
@@ -141,7 +142,15 @@ def test_percent_attribute_stores_the_percent_number(value):
     assert graph_write.get_qty(tank, 'percentImpedance', 'percent') == 5.0
 
 
-@pytest.mark.parametrize('qty', [Qty(0.05, 'pu'), Qty(5, 'percent', base='system'), Qty(5, 'ohm')])
+def test_percent_attribute_takes_pu_as_the_fraction():
+    # U19: GridLAB-D writes efficiencies and percentImpedance as fractions
+    tank = cim.TransformerTankConfiguration(mRID='xc_x')
+    graph_write.set_attr(tank, cim, 'percentImpedance', Qty(0.02, 'pu'))
+    assert tank.percentImpedance.value == pytest.approx(2.0)
+    assert graph_write.get_qty(tank, 'percentImpedance', 'pu') == pytest.approx(0.02)
+
+
+@pytest.mark.parametrize('qty', [Qty(0.05, 'pu', base='system'), Qty(5, 'percent', base='system'), Qty(5, 'ohm')])
 def test_percent_attribute_rejects_other_units(qty):
     with pytest.raises(ValueError, match='is a PerCent'):
         graph_write.set_attr(cim.TransformerTankConfiguration(mRID='xc_x'), cim, 'percentImpedance', qty)
@@ -161,3 +170,42 @@ def test_percent_columns_bind_and_write_as_the_percent_number(tmp_path):
     xml = xml_path.read_text()
     assert re.search(r'TransformerTankConfiguration\.percentImpedance[^>]*>5\.0<', xml)
     assert re.search(r'TransformerTankConfiguration\.percentMagnetizingCurrent[^>]*>5\.0<', xml)
+
+
+def test_percent_column_in_pu_binds_and_restates():
+    network = BusBranchModel(connection=None, container=cim.Feeder(mRID='f'), distributed=False)
+    row = 'Object TransformerTankConfiguration: mRID=t, percentImpedance (pu)=0.02\n'
+    cimtables.load_text(row + row, network)
+    assert graph_write.resolve(network, cim.TransformerTankConfiguration, 't').percentImpedance.value == pytest.approx(2.0)
+
+
+# --- U20 / U21: the impedance base --------------------------------------
+
+@pytest.mark.parametrize('attr, value', [('ratedS', cim.ApparentPower(0)), ('ratedU', cim.Voltage(-115, 'kV'))])
+def test_get_qty_on_a_non_positive_rating_raises(attr, value):
+    end = _rated_end()
+    end.r = cim.Resistance(1.0)
+    setattr(end, attr, value)
+    with pytest.raises(ValueError, match=f'needs a positive {attr}'):
+        graph_write.get_qty(end, 'r', 'pu')
+
+
+def test_get_qty_on_a_non_positive_power_base_raises():
+    end = _rated_end()
+    end.r = cim.Resistance(1.0)
+    with pytest.raises(ValueError, match='needs a positive power_base'):
+        graph_write.get_qty(end, 'r', 'pu', power_base=0)
+
+
+def test_set_attr_on_a_non_positive_system_base_raises():
+    with pytest.raises(ValueError, match='needs a positive system base power'):
+        graph_write.set_attr(_line(), cim, 'x', Qty(0.1, 'pu'), system_base=Qty(-100, 'MVA'))
+
+
+def test_get_qty_with_a_power_base_names_only_the_missing_voltage():
+    end = _rated_end()
+    end.r = cim.Resistance(1.0)
+    end.ratedU = None
+    end.ratedS = None
+    with pytest.raises(ValueError, match=r'needs ratedU set \(the power base is given\)$'):
+        graph_write.get_qty(end, 'r', 'percent', power_base=Qty(50, 'MVA'))

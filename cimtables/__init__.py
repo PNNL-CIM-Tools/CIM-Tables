@@ -91,7 +91,8 @@ def load_model(path, model_cls: type[GraphModel] | None = None) -> GraphModel:
         network.container = regions[0] if len(regions) == 1 else None
         return network
 
-    feeders = list(network.graph.get(network.cim.Feeder, {}).values())
+    # a profile without Feeder (CGMES) has no feeders
+    feeders = list(network.graph.get(getattr(network.cim, 'Feeder', None), {}).values())
     substations = list(network.graph.get(network.cim.Substation, {}).values())
     if model_cls is FeederModel and len(feeders) != 1:
         raise ValueError(f"{path}: model_cls=FeederModel needs the file's one Feeder, but it has {len(feeders)}")

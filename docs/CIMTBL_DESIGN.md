@@ -261,7 +261,9 @@ for lines, `TransformerTank.TankConfiguration` for transformers.
 ### Relative impedances
 
 A `pu`/`percent` value on an ohm-typed attribute is multiplied by `z_base = U²/S`; on a siemens-typed one it is
-divided by it (one base for both). Relative units on other attributes (`PerCent`) convert like any other unit.
+divided by it (one base for both). A `PerCent` attribute (`percentImpedance`, `pfixedPct`, ...) holds the percent
+number: unitless or `(percent)` is stored as written, `(pu)` as the fraction times 100 (`0.02` → `2.0`, as GridLAB-D
+writes efficiencies), and `get_qty` reads it back in either; no base applies, and any other unit raises.
 
 The base is chosen by **class shape, never by which values happen to be set**:
 
@@ -272,6 +274,8 @@ The base is chosen by **class shape, never by which values happen to be set**:
    `baseU`/`ratedS` (coil voltage, through rating). Both must be set.
 2. **Any other class** (`ACLineSegment`, `EnergySource`) uses the system base: its `BaseVoltage` (or `nomU`
    where the class has it) and the system base power.
+
+A U or S of 0 or less raises rather than dividing by zero or flipping the sign of every value read on it.
 
 `(pu system)` always takes step 2, for source data already on SBASE (PSS/E transformer impedances).
 
@@ -384,7 +388,8 @@ decided what a row may carry.
 - **`load_model(path, model_cls=None)`**: builds the model too. It applies `Profile =` and the model scope, then
   binds every row into an in-memory `NodeBreakerModel` (`connection=None`) that has **no container**, so
   `network.container` never leaks into an `EquipmentContainer` the file didn't declare. The result:
-  - the file's one `Feeder` → a `FeederModel` with it as container;
+  - the file's one `Feeder` → a `FeederModel` with it as container (a profile without `Feeder`, such as CGMES,
+    has none);
   - else its one `Substation` → a `NodeBreakerModel` with it as container;
   - else a `NodeBreakerModel` with no container (e.g. a lone padmount).
 
@@ -477,7 +482,8 @@ shapes, units or split, so the writer chooses them.
 - **Forward references.** The original design resolved references in a second pass so files could be in any
   order. `bind_row` resolves immediately, and CIMHub depends on bind-time resolution, so changing this is a
   contract change.
-- **Profiles beyond cim18v17.** Binding is reflective, but only cim18v17 is tested.
+- **Profiles beyond cim18v17.** Binding is reflective, but only cim18v17 is tested in depth. CGMES 2.4 and 3.0
+  have stubs (`tests/test_cgmes.py`): a node-breaker and a bus-branch model load and round-trip through the writer.
 - **The percent-impedance base** for windings is an open IEC WG13 question (`.development/PERCENT_IMPEDANCE_BASE.md`).
 
 ## Changes from the original design

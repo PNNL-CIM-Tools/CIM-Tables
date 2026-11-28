@@ -25,8 +25,9 @@ print(cimtables.__version__)
 ## Which CIM profile
 
 A `.cimtbl` file names its profile on the first line, `Profile = cim18v17`, and `load_model` activates it. The
-CIM 18 profile `cim18v17` is the one that is tested. Other profiles from cim-profiles work in principle, since
-nothing in `cimtables` is profile-specific, but they are not yet covered by tests.
+CIM 18 profile `cim18v17` is the one tested in depth. Small node-breaker and bus-branch models are also built under
+CGMES 2.4 (`cgmes_2_4_0`, CIM 16) and CGMES 3.0 (`cgmes_3_0_0`, CIM 17). Other profiles from cim-profiles work in
+principle, since nothing in `cimtables` is profile-specific, but they are not covered by tests.
 
 ## Example models
 
