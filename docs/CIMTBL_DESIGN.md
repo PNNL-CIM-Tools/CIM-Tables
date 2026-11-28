@@ -384,7 +384,8 @@ decided what a row may carry.
 - **`load_model(path, model_cls=None)`**: builds the model too. It applies `Profile =` and the model scope, then
   binds every row into an in-memory `NodeBreakerModel` (`connection=None`) that has **no container**, so
   `network.container` never leaks into an `EquipmentContainer` the file didn't declare. The result:
-  - the file's one `Feeder` → a `FeederModel` with it as container;
+  - the file's one `Feeder` → a `FeederModel` with it as container (a profile without `Feeder`, such as CGMES,
+    has none);
   - else its one `Substation` → a `NodeBreakerModel` with it as container;
   - else a `NodeBreakerModel` with no container (e.g. a lone padmount).
 
@@ -477,7 +478,8 @@ shapes, units or split, so the writer chooses them.
 - **Forward references.** The original design resolved references in a second pass so files could be in any
   order. `bind_row` resolves immediately, and CIMHub depends on bind-time resolution, so changing this is a
   contract change.
-- **Profiles beyond cim18v17.** Binding is reflective, but only cim18v17 is tested.
+- **Profiles beyond cim18v17.** Binding is reflective, but only cim18v17 is tested in depth. CGMES 2.4 and 3.0
+  have stubs (`tests/test_cgmes.py`): a node-breaker and a bus-branch model load and round-trip through the writer.
 - **The percent-impedance base** for windings is an open IEC WG13 question (`.development/PERCENT_IMPEDANCE_BASE.md`).
 
 ## Changes from the original design
