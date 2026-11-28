@@ -96,11 +96,15 @@ _RESTATED = {
     'a relative impedance': 'Object ACLineSegment: mRID=line_1, r (pu)=0.01\n',
     'connectivity': 'Object ACLineSegment: mRID=line_1, node1=n1, node2=n2\n',
     'an auto-vivified node': 'Object ConnectivityNode: mRID=n1, ConnectivityNodeContainer=test_feeder\n',
+    'a declared node': 'Object ConnectivityNode: mRID=head_1, name="Head, A", ConnectivityNodeContainer=fdr_1\n',
 }
 _FIRST_DEFINITIONS = (
     'Object BasePower: mRID=sbase, basePower (MVA)=100\n'
     'Object BaseVoltage: mRID=bv_1, name=12.47 kV, nominalVoltage (kV)=12.47\n'
     'Object ACLineSegment: mRID=line_1, node1=n1, node2=n2, BaseVoltage=bv_1, r (pu)=0.01\n'
+    # a boundary node: declared by its boundary model, restated by each part on it
+    'Object Feeder: mRID=fdr_1\n'
+    'Object ConnectivityNode: mRID=head_1, name="Head, A", ConnectivityNodeContainer=fdr_1\n'
 )
 
 
@@ -123,6 +127,7 @@ _CONFLICTS = {
     'another impedance': ('Object ACLineSegment: mRID=line_1, r (pu)=0.02\n', r"already defined with r "),
     'another node': ('Object ACLineSegment: mRID=line_1, node2=n3\n', r"with node2 'n2', not 'n3'"),
     'another container': ('Object ConnectivityNode: mRID=n1, ConnectivityNodeContainer=fdr_2\n', r"with ConnectivityNodeContainer 'test_feeder', not 'fdr_2'"),
+    'another node name': ('Object ConnectivityNode: mRID=head_1, name=Head B\n', r"ConnectivityNode 'head_1' is already defined with name 'Head, A', not 'Head B'"),
     'phases shorthand': ('Object ACLineSegment: mRID=line_1, phases=ABC\n', r"its phases shorthand can't be restated"),
 }
 
