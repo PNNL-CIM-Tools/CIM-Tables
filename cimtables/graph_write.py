@@ -94,8 +94,9 @@ def set_attr(
       base='system'. So the object's ratings, BaseVoltage and From*
       references must be set first.
     - on a PerCent attribute (percentImpedance, pfixedPct, ...) a unitless
-      or 'percent' Qty is stored as the percent number (5 % -> PerCent(5.0));
-      any other unit raises.
+      or 'percent' Qty is stored as the percent number (5 % -> PerCent(5.0)),
+      a 'pu' Qty as the fraction times 100 (0.05 pu -> PerCent(5.0)); any
+      other unit raises.
     - anything else must be an instance of a declared type (str, int, UUID,
       an Enum, ...)
     Raises TypeError on a mismatch.
@@ -130,10 +131,12 @@ def set_attr(
         unit_name = _si_unit_name(cim_unit_type)
         if cim_unit_type.__name__ == "PerCent":
             # PerCent holds the percent number itself (5 % -> 5.0, written as
-            # 5 in CIM XML); pint would scale 'percent' to the fraction 0.05
-            if attribute_value.unit not in (None, "", "percent") or attribute_value.base is not None:
-                raise ValueError(f"{where} is a PerCent: give it unitless or (percent), not {attribute_value!r}")
-            attribute_value = cim_unit_type(attribute_value.value)
+            # 5 in CIM XML); pint would scale 'percent' to the fraction 0.05.
+            # A pu cell is the fraction (GridLAB-D's efficiencies): 0.05 pu -> 5.0
+            if attribute_value.unit not in (None, "", "percent", "pu") or attribute_value.base is not None:
+                raise ValueError(f"{where} is a PerCent: give it unitless, (percent) or (pu), not {attribute_value!r}")
+            scale = 100 if attribute_value.unit == "pu" else 1
+            attribute_value = cim_unit_type(attribute_value.value * scale)
         elif attribute_value.is_relative() and unit_name in ("ohm", "S"):
             z_base = impedance.z_base(source_object, system_base, on_system_base=attribute_value.base == 'system')
             per_unit = attribute_value.value / 100 if attribute_value.unit == "percent" else attribute_value.value
@@ -180,8 +183,8 @@ def get_qty(
     base='system' forces the system base, as `(pu system)` does. `power_base`
     reads it on another power at the same voltage (impedance.z_base): a mesh
     impedance's percent on winding 1's kVA, x on the From winding's baseU and
-    power_base. On a PerCent
-    attribute 'percent' (or '') returns the stored percent number. Any other
+    power_base. On a PerCent attribute 'percent' (or '') returns the stored
+    percent number, and 'pu' that number / 100. Any other
     unit converts through pint. Raises ValueError for a name that is not a
     field, an association, a non-CIMUnit attribute, a base on a non-relative
     unit, or a missing rating/BaseVoltage/system_base; pint raises on a
@@ -204,9 +207,9 @@ def get_qty(
 
     unit_name = value.unit.name
     if type(value).__name__ == "PerCent":
-        if unit not in ("", "percent") or base is not None:
-            raise ValueError(f"{where} is a PerCent: read it as 'percent', not {unit!r}")
-        return value.value
+        if unit not in ("", "percent", "pu") or base is not None:
+            raise ValueError(f"{where} is a PerCent: read it as 'percent' or 'pu', not {unit!r}")
+        return value.value / 100 if unit == "pu" else value.value
     if unit in ("pu", "percent") and unit_name in ("ohm", "S"):
         z_base = impedance.z_base(source_object, system_base, on_system_base=base == "system", power_base=power_base)
         si_value = value.to(unit_name)

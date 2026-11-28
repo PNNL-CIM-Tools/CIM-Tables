@@ -261,7 +261,9 @@ for lines, `TransformerTank.TankConfiguration` for transformers.
 ### Relative impedances
 
 A `pu`/`percent` value on an ohm-typed attribute is multiplied by `z_base = U²/S`; on a siemens-typed one it is
-divided by it (one base for both). Relative units on other attributes (`PerCent`) convert like any other unit.
+divided by it (one base for both). A `PerCent` attribute (`percentImpedance`, `pfixedPct`, ...) holds the percent
+number: unitless or `(percent)` is stored as written, `(pu)` as the fraction times 100 (`0.02` → `2.0`, as GridLAB-D
+writes efficiencies), and `get_qty` reads it back in either; no base applies, and any other unit raises.
 
 The base is chosen by **class shape, never by which values happen to be set**:
 
@@ -272,6 +274,8 @@ The base is chosen by **class shape, never by which values happen to be set**:
    `baseU`/`ratedS` (coil voltage, through rating). Both must be set.
 2. **Any other class** (`ACLineSegment`, `EnergySource`) uses the system base: its `BaseVoltage` (or `nomU`
    where the class has it) and the system base power.
+
+A U or S of 0 or less raises rather than dividing by zero or flipping the sign of every value read on it.
 
 `(pu system)` always takes step 2, for source data already on SBASE (PSS/E transformer impedances).
 
