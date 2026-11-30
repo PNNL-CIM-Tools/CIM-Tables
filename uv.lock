@@ -8,9 +8,6 @@ resolution-markers = [
     "python_full_version < '3.11'",
 ]
 
-[options]
-prerelease-mode = "allow"
-
 [[package]]
 name = "appnope"
 version = "1.0.0"
@@ -399,34 +396,58 @@ wheels = [
 
 [[package]]
 name = "cim-graph"
-version = "0.6.1a2"
-source = { registry = "https://pypi.org/simple" }
+version = "0.6.1"
+source = { editable = "../CIM-Graph" }
 dependencies = [
     { name = "cim-profiles" },
     { name = "defusedxml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/3a/de/d80ffacfb85ae7d15ad97b71b085d37943d12afb0f13d8a860ad409ddb0e/cim_graph-0.6.1a2.tar.gz", hash = "sha256:384fab95b6a260c29b069b903630fc5ca4f8adb44e5fc5def91c0893ed8e175c", size = 89378, upload-time = "2026-11-21T20:02:51.759Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/3f/e8/6b774b41b9a543bbd864e440276310320ae967b5f73ffab872ef4e23d636/cim_graph-0.6.1a2-py3-none-any.whl", hash = "sha256:404d968779d9e6ff547f6736faa582a7bbc134341af907e3a5feb89e7d0c964f", size = 126788, upload-time = "2026-11-21T20:02:50.764Z" },
+
+[package.metadata]
+requires-dist = [
+    { name = "cim-graph", extras = ["sparql", "neo4j", "mysql", "gridappsd", "rdflib"], marker = "extra == 'all'" },
+    { name = "cim-profiles", specifier = ">=0.2.0,<0.3" },
+    { name = "defusedxml", specifier = ">=0.7.1" },
+    { name = "gridappsd-python", marker = "extra == 'gridappsd'", specifier = ">=2026.2.1" },
+    { name = "mysql-connector-python", marker = "extra == 'mysql'", specifier = ">=9.2.0" },
+    { name = "neo4j", marker = "extra == 'neo4j'", specifier = ">=5.10.0" },
+    { name = "oxrdflib", marker = "extra == 'rdflib'", specifier = ">=0.3.6" },
+    { name = "rdflib", marker = "extra == 'rdflib'", specifier = ">=7.0.0" },
+    { name = "sparqlwrapper", marker = "extra == 'sparql'", specifier = ">=2.0.0" },
+]
+provides-extras = ["sparql", "neo4j", "mysql", "gridappsd", "rdflib", "all"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "graphviz", specifier = ">=0.19.1" },
+    { name = "ipykernel", specifier = ">=6.27.1" },
+    { name = "pre-commit", specifier = ">=2.17.0" },
+    { name = "pytest", specifier = ">=8.3.5" },
+    { name = "requests", specifier = ">=2.31" },
 ]
 
 [[package]]
 name = "cim-profiles"
-version = "0.2.0a7"
-source = { registry = "https://pypi.org/simple" }
+version = "0.2.0"
+source = { editable = "../CIM-Profiles" }
 dependencies = [
     { name = "pint", version = "0.24.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "pint", version = "0.25.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
     { name = "pint", version = "0.26.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a2/76/4a1cd3089c3cff79693c01dc653c2577775a9980a358cca0293cbe084e10/cim_profiles-0.2.0a7.tar.gz", hash = "sha256:a38e33b6a166657876a9f7b944f562885ef38fc163de9bc1c9553bfaabc1bf5c", size = 3411891, upload-time = "2026-11-21T01:33:30.645Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/56/cf/1d09956891e40a2bf7e1af8dd153b78e42e73e663e238e0b373824bac1f6/cim_profiles-0.2.0a7-py3-none-any.whl", hash = "sha256:0c3e26493308e747f7047f2bbd6fa9a85587e3862b91637eeae9c766860ff5e2", size = 3526271, upload-time = "2026-11-21T01:33:28.646Z" },
+
+[package.metadata]
+requires-dist = [{ name = "pint", specifier = ">=0.24.4" }]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8.3.5" },
+    { name = "pyyaml", specifier = ">=6.0" },
 ]
 
 [[package]]
 name = "cim-tables"
-version = "0.1.1"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "cim-graph" },
@@ -449,8 +470,8 @@ docs = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cim-graph", specifier = ">=0.6.0a2,<0.7" },
-    { name = "cim-profiles", specifier = ">=0.2.0a1,<0.3" },
+    { name = "cim-graph", editable = "../CIM-Graph" },
+    { name = "cim-profiles", editable = "../CIM-Profiles" },
     { name = "lark", specifier = ">=1.1.9" },
 ]
 

@@ -1,5 +1,21 @@
 # CIM-Tables
 
+![GitHub Tag](https://img.shields.io/github/v/tag/PNNL-CIM-Tools/CIM-Tables)
+![GitHub Release Date](https://img.shields.io/github/release-date-pre/PNNL-CIM-Tools/CIM-Tables)
+![Tests](https://img.shields.io/github/actions/workflow/status/PNNL-CIM-Tools/CIM-Tables/tests.yml?label=tests)
+![Release](https://img.shields.io/github/actions/workflow/status/PNNL-CIM-Tools/CIM-Tables/release.yml?label=release)
+![Libraries.io dependency status for GitHub repo](https://img.shields.io/librariesio/github/PNNL-CIM-Tools/CIM-Tables)
+
+![PyPI - Version](https://img.shields.io/pypi/v/cim-tables)
+![PyPI - Python Version](https://img.shields.io/pypi/pyversions/cim-tables)
+![PyPI - Downloads](https://img.shields.io/pypi/dm/cim-tables?label=pypi%20downloads)
+![PyPI - Format](https://img.shields.io/pypi/format/cim-tables)
+
+![GitHub Issues or Pull Requests](https://img.shields.io/github/issues/PNNL-CIM-Tools/CIM-Tables)
+![GitHub Issues or Pull Requests](https://img.shields.io/github/issues-pr/PNNL-CIM-Tools/CIM-Tables)
+![GitHub commit activity](https://img.shields.io/github/commit-activity/t/PNNL-CIM-Tools/CIM-Tables)
+![GitHub License](https://img.shields.io/github/license/PNNL-CIM-Tools/CIM-Tables)
+
 **A CIM input file you can write in Notepad.**
 
 `cimtables` reads `.cimtbl`, a plain-text table format for building power-system models in the IEC Common
@@ -151,11 +167,10 @@ first error: nothing is skipped and nothing is guessed.
 ## Installing
 
 ```
-pip install --pre cim-tables
+pip install cim-tables
 ```
 
-`cim-tables` (imported as `cimtables`) is an alpha release and depends on pre-release versions of `cim-graph` and `cim-profiles`, hence
-`--pre`. It needs Python 3.10 or newer.
+`cim-tables` (imported as `cimtables`) is a beta release. It needs Python 3.10 or newer.
 
 ## Using it from Python
 
