@@ -1,18 +1,17 @@
 # Installation
 
 ```bash
-pip install --pre cim-tables
+pip install cim-tables
 ```
 
-`cim-tables` is imported as `cimtables`. It needs Python 3.10 or newer, and `--pre` is required for now:
-`cim-tables` is an alpha release and depends on pre-release versions of
+`cim-tables` is imported as `cimtables` and needs Python 3.10 or newer. It is a beta release, built on
 [cim-graph](https://github.com/PNNL-CIM-Tools/CIM-Graph) and
 [cim-profiles](https://github.com/PNNL-CIM-Tools/CIM-Profiles).
 
 With [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uv add --prerelease allow cim-tables
+uv add cim-tables
 ```
 
 ## Check it works
